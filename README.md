@@ -13,6 +13,8 @@ Single-node Proxmox VE homelab server for media, storage, and local AI inference
 | System storage | 4 TB Samsung 990 PRO NVMe |
 | Bulk storage | 18 TB Seagate Exos X18 |
 | Network | 2 × 10GBase-T onboard, plus dedicated IPMI |
+| Cooling | 3 × Phanteks T30-120 case fans, passive CPU heatsinks |
+| Power supply | be quiet! |
 | Hypervisor | Proxmox VE 9 on ZFS |
 
 ## Hardware
@@ -31,6 +33,16 @@ Single-node Proxmox VE homelab server for media, storage, and local AI inference
 | SATA | 10 × 6 Gb/s |
 | Ethernet | 2 × 10GBase-T (Intel X550) |
 | Management | ASPEED AST2500 BMC, IPMI 2.0, dedicated LAN port |
+
+### Expansion slots
+
+| Slot | Type | CPU | Installed |
+|---|---|---|---|
+| 1 | PCIe 3.0 x8 | 2 | NVMe adapter (Samsung 990 PRO) |
+| 2 | PCIe 3.0 x16 | 1 | Tesla T4 |
+| 3 | PCIe 3.0 x8 | 1 | Empty |
+| 4 | PCIe 3.0 x16 | 1 | Tesla T4 |
+| 5 | PCIe 3.0 x8 | 1 | Empty |
 
 ### CPU
 
@@ -95,6 +107,17 @@ Each card is passed through to one guest:
 |---|---|---|---|
 | 1 | 21:00.0 | 2 | 100 (jellyfin) |
 | 2 | 31:00.0 | 3 | 103 (inference) |
+
+### Cooling
+
+| | |
+|---|---|
+| Case fans | 3 × Phanteks T30-120 (PH-F120T30), 120 × 30 mm, on a wall between the drive cages and the motherboard |
+| Airflow | Front to back |
+| Fan control | Daisy-chained to one motherboard header (`FAN1`), so the board reports one speed for all three |
+| Fan profiles | Hybrid (1,200 RPM), Performance (2,000 RPM), Advanced (3,000 RPM), set by a switch on each fan |
+| CPU | Passive heatsinks, cooled by the case fans |
+| GPU | Passive, cooled by the case fans |
 
 ### Storage
 
