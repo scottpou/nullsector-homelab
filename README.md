@@ -1,63 +1,55 @@
-# 🖥️ NullSector — Home Lab AI & Container Server
+# Null Sector 2.0
 
-**NullSector** is a high-performance 1U rackmount server configured for advanced AI workloads, container hosting, and lab-scale experimentation. Built around a Dell PowerEdge R630 with massive memory and dual NVIDIA T4 GPUs, it supports local deployment of LLMs, Stable Diffusion, Whisper, RVC, and more — all without the cloud.
+Single-node Proxmox VE homelab server for media, storage, and local AI inference.
 
-## 🔧 Hardware Overview
-| Component       | Specs |
-|----------------|-------|
-| **Server**      | Dell PowerEdge R630 (1U Rackmount) |
-| **CPU**         | 2 × Intel Xeon E5-2697 v4 (36 cores / 72 threads total) |
-| **Memory**      | 768GB DDR4-2133 ECC (24 × 32GB) |
-| **GPU**         | 2 × NVIDIA T4 (16GB GDDR6 each) |
-| **Storage**     | Samsung 990 Pro 4TB NVMe (via Supermicro AOC-SLG3-2M2) |
-| **Power**       | Dual 750W Redundant PSUs |
-| **Management**  | iDRAC8 Enterprise |
-| **Networking**  | 2 × 10GbE + 4 × 1GbE NICs |
+Version 2.0 supersedes the original Dell PowerEdge R630 build, which is archived in [docs/v1-r630.md](docs/v1-r630.md).
 
-## 🚀 Use Cases
-- 🧠 Local LLM inference (e.g. LLaMA 3 70B, Mixtral, DeepSeek)
-- 🎨 Stable Diffusion XL + ControlNet image generation
-- 🎤 Whisper Large-v3 transcription
-- 🧬 RVC voice cloning + GPT-SoVITS
-- 🐳 Docker Compose / K3s / Proxmox virtualization
-- 📊 Grafana monitoring dashboards
+## Hardware
 
-## 🧪 Models Actively Tested
-| Model                   | Type        | Runner              | Notes |
-|-------------------------|-------------|----------------------|-------|
-| LLaMA 3 70B (Q4_K_M)     | Chat LLM    | llama.cpp / Ollama   | Quantized, Claude-like reasoning |
-| Mixtral 8x7B (MoE)       | Chat LLM    | Ollama / llama.cpp   | Fast Claude Instant alternative |
-| DeepSeek-Coder 33B       | Coding LLM | GGUF (quantized)     | Best open-source coding model |
-| SDXL + DreamShaper       | Diffusion  | Automatic1111        | Image generation & upscaling |
-| Whisper Large-v3         | Audio      | faster-whisper       | Speech-to-text, 5× real-time |
-| RVC + GPT-SoVITS         | Voice      | Local training/infer | Singing/voice cloning AI |
+| Component | Specification |
+|---|---|
+| CPU | 2 × AMD EPYC 7501 (64 cores / 128 threads total) |
+| GPU | 2 × NVIDIA Tesla T4 (16 GB GDDR6 each) |
+| Storage | ZFS |
 
-## 🛠️ Deployment Stack (WIP)
-This server is being configured to support:
-- Ollama + Open WebUI for chat LLMs
-- Automatic1111 + ComfyUI for image generation
-- Whisper + API endpoints for transcription
-- Docker Compose orchestration
-- Optional Proxmox VMs and K3s clusters
+## Platform
 
-## 📸 Screenshots
-> _Coming soon_: CLI stats, WebUI snapshots, sample outputs
+- Proxmox VE 9, single node
+- Each workload runs in its own virtual machine
+- Guest disks are stored on ZFS
 
-## 📁 Goals
-- Run GPT-4-class models entirely offline
-- Host multi-user WebUIs for LLMs and SDXL
-- Build a reproducible AI lab-in-a-box environment
-- Share Docker configs and setup guides
+## Guests
 
-## 📌 Status
-✅ Hardware Installed  
-✅ GPU + NVMe + RAM stress-tested  
-🚧 LLM & Diffusion stack in progress  
-📦 Docker Compose `.zip` bundle coming soon
+| ID | Name | vCPU | Role |
+|---|---|---|---|
+| 100 | jellyfin | 6 | Media streaming |
+| 101 | media-automation | 4 | Media library automation |
+| 102 | paperclip | 8 | AI agent orchestration ([Paperclip](https://paperclip.ing/)) |
+| 103 | inference | 16 | Local LLM inference |
 
-## 🤝 Contributing / Forking
-Once published, feel free to fork this repo or open issues. I'll be sharing model configs, benchmark results, and performance tuning notes.
+Guests 102 and 103 carry the `ai` tag in Proxmox.
 
-## 🧾 License
-This hardware/config documentation is provided freely under the [MIT License](LICENSE).
+## Design notes
 
+**GPU memory is 2 × 16 GB, not 32 GB.** A model that does not fit on one card has to be split across both. Splitting by layer adds capacity but not speed, because the cards work in turn.
+
+**The T4 has no BF16 support.** It is a Turing card, so use FP16 weights or quantized GGUF builds.
+
+**NUMA placement matters.** Each EPYC 7501 is built from four dies, each with its own memory controllers and PCIe lanes, so a dual-socket host normally presents eight NUMA nodes. A guest that uses a GPU should be pinned to the node that owns the card.
+
+**PCI passthrough locks guest memory.** A guest with a passed-through device holds its full RAM allocation on the host, whether or not it is using it.
+
+## Changes from v1
+
+| | v1 | 2.0 |
+|---|---|---|
+| Host | Dell PowerEdge R630 | Dual-socket EPYC |
+| CPU | 2 × Xeon E5-2697 v4 (36 cores / 72 threads) | 2 × EPYC 7501 (64 cores / 128 threads) |
+| GPU | 2 × Tesla T4 | 2 × Tesla T4 |
+| Storage | Single 4 TB NVMe | ZFS |
+| Proxmox | Optional | Base platform |
+| Scope | AI and containers | Media, storage, and AI |
+
+## License
+
+[MIT](LICENSE)
