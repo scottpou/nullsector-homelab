@@ -14,7 +14,7 @@ Single-node Proxmox VE homelab server for media, storage, and local AI inference
 | Bulk storage | 18 TB Seagate Exos X18 |
 | Network | 2 × 10GBase-T onboard, plus dedicated IPMI |
 | Cooling | 3 × Phanteks T30-120 case fans, passive CPU heatsinks |
-| Power supply | be quiet! |
+| Power supply | be quiet! Power Zone 2, 1200 W |
 | Hypervisor | Proxmox VE 9 on ZFS |
 
 ## Hardware
@@ -118,6 +118,15 @@ Each card is passed through to one guest:
 | Fan profiles | Hybrid (1,200 RPM), Performance (2,000 RPM), Advanced (3,000 RPM), set by a switch on each fan |
 | CPU | Passive heatsinks, cooled by the case fans |
 | GPU | Passive, cooled by the case fans |
+
+### Power supply
+
+| | |
+|---|---|
+| Model | be quiet! Power Zone 2 (BP030US) |
+| Capacity | 1200 W |
+| Standard | ATX12V 3.1, PCIe 5.1 |
+| Efficiency | 80 Plus Platinum, Cybenetics Platinum |
 
 ### Storage
 
