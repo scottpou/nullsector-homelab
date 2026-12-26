@@ -8,9 +8,9 @@ Single-node Proxmox VE homelab server for media, storage, and local AI inference
 |---|---|
 | Motherboard | Supermicro H11DSi-NT, dual socket SP3 |
 | CPU | 2 × AMD EPYC 7501 (64 cores / 128 threads total) |
-| Memory | 512 GB DDR4 ECC |
+| Memory | 512 GB DDR4-2400 ECC RDIMM (16 × 32 GB) |
 | GPU | 2 × NVIDIA Tesla T4 (16 GB each) |
-| System storage | 4 TB NVMe SSD |
+| System storage | 4 TB Samsung 990 PRO NVMe |
 | Bulk storage | 18 TB Seagate Exos X18 |
 | Network | 2 × 10GBase-T onboard, plus dedicated IPMI |
 | Hypervisor | Proxmox VE 9 on ZFS |
@@ -21,7 +21,7 @@ Single-node Proxmox VE homelab server for media, storage, and local AI inference
 
 | | |
 |---|---|
-| Model | Supermicro H11DSi-NT |
+| Model | Supermicro H11DSi-NT, revision 1.01 |
 | Form factor | E-ATX (12" × 13.05") |
 | Memory slots | 16 DIMM, 8 per CPU, one per channel |
 | PCIe 3.0 x16 slots | 2 (slots 2 and 4, both on CPU 1) |
@@ -59,6 +59,17 @@ Each CPU contains four dies with their own memory controllers, so the host prese
 | 6 | 48–55, 112–119 |
 | 7 | 56–63, 120–127 |
 
+### Memory
+
+| | |
+|---|---|
+| Capacity | 512 GB |
+| Configuration | 16 × 32 GB, all slots populated, one DIMM per channel |
+| Module | Samsung M393A4K40BB1-CRC |
+| Type | DDR4 registered ECC, dual rank (2Rx4), 1.2 V |
+| Speed | 2400 MT/s |
+| Per NUMA node | 64 GB, 2 channels |
+
 ### GPU
 
 | | Per card |
@@ -78,22 +89,29 @@ Each CPU contains four dies with their own memory controllers, so the host prese
 
 The two cards are separate 16 GB devices, not a single 32 GB pool. Turing does not support BF16.
 
+Each card is passed through to one guest:
+
+| Card | PCI address | NUMA node | Guest |
+|---|---|---|---|
+| 1 | 21:00.0 | 2 | 100 (jellyfin) |
+| 2 | 31:00.0 | 3 | 103 (inference) |
+
 ### Storage
 
 | Pool | Device | Pool size | Layout | Use |
 |---|---|---|---|---|
-| `rpool` | 4 TB NVMe SSD | 3.62 TiB | Single disk | Proxmox and guest disks |
-| `bulk` | Seagate Exos X18 18 TB (ST18000NM000J), SATA 6 Gb/s, 7,200 RPM, 256 MB cache | 16.4 TiB | Single disk | Bulk storage |
+| `rpool` | Samsung 990 PRO 4 TB, NVMe, PCIe 3.0 x4 link on NUMA node 6 | 3.62 TiB | Single disk | Proxmox and guest disks |
+| `bulk` | Seagate Exos X18 18 TB (ST18000NM000J), SATA 6 Gb/s, 7,200 RPM, 256 MB cache | 16.4 TiB | Single disk | Data (`bulk/data`), backups (`bulk/backups`), VM data (`bulk/vmdata`) |
 
 ## Guests
 
-| ID | Name | vCPU | Memory | Disk | Role |
-|---|---|---|---|---|---|
-| 100 | jellyfin | 6 | 16 GB | 128 GB | Media streaming |
-| 101 | media-automation | 4 | 8 GB | 64 GB | Media library automation |
-| 102 | paperclip | 8 | 16 GB | 100 GB | AI agent orchestration ([Paperclip](https://paperclip.ing/)) |
-| 103 | inference | 16 | 64 GB | 300 GB | Local LLM inference |
-| | **Allocated** | **34** | **104 GB** | **592 GB** | |
+| ID | Name | vCPU | Memory | Disk | GPU | Role |
+|---|---|---|---|---|---|---|
+| 100 | jellyfin | 6 | 16 GB | 128 GB | Tesla T4 | Media streaming |
+| 101 | media-automation | 4 | 8 GB | 64 GB | None | Media library automation |
+| 102 | paperclip | 8 | 16 GB | 100 GB | None | AI agent orchestration ([Paperclip](https://paperclip.ing/)) |
+| 103 | inference | 16 | 64 GB | 300 GB | Tesla T4 | Local LLM inference |
+| | **Allocated** | **34** | **104 GB** | **592 GB** | | |
 
 All guests are virtual machines with their disks on `rpool`. Guests 102 and 103 carry the `ai` tag in Proxmox.
 
