@@ -115,7 +115,7 @@ Each card is passed through to one guest:
 | Case fans | 3 × Phanteks T30-120 (PH-F120T30), 120 × 30 mm, on a wall between the drive cages and the motherboard |
 | Airflow | Front to back |
 | Fan control | Daisy-chained to one motherboard header (`FAN1`), so the board reports one speed for all three |
-| Fan profiles | Hybrid (1,200 RPM), Performance (2,000 RPM), Advanced (3,000 RPM), set by a switch on each fan |
+| Fan profile | Advanced, up to 3,000 RPM (set by the switch on each fan) |
 | CPU | Passive heatsinks, cooled by the case fans |
 | GPU | Passive, cooled by the case fans |
 
